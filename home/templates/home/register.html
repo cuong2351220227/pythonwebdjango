@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký</title>
+    <link rel="stylesheet" href="{% static 'home/style.css' %}">
+</head>
+<body>
+    <div class="glass-container">
+        <h2>Đăng ký tài khoản</h2>
+        <!-- tắt autofill toàn bộ form -->
+        <form method="post" autocomplete="off">
+            {% csrf_token %}
+            
+            <div class="input-group">
+                <input type="text" name="username" required autocomplete="off"> 
+                <label>Tên đăng nhập</label>
+            </div>
+
+            <div class="input-group">
+                <input type="email" name="email" required autocomplete="off">
+                <label>Email</label>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="password" required autocomplete="off">
+                <label>Mật khẩu</label>
+            </div>
+
+            <div class="input-group">
+                <input type="password" name="confirm_password" required autocomplete="off">
+                <label>Nhập lại mật khẩu</label>
+            </div>
+
+            <button type="submit" class="login-btn">Đăng ký</button>
+
+            <div class="register-link">
+                <p>Đã có tài khoản? <a href="{% url 'login' %}">Đăng nhập</a></p>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

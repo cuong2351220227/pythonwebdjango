@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang Home</title>
+    <link rel="stylesheet" href="{% static 'home/home.css' %}">
+</head>
+<body>
+    <div class="home-container">
+        <h1>Xin chào 👋</h1>
+        <p>Chào mừng bạn đến với ứng dụng Django</p>
+        
+        <div class="action-buttons">
+            <a href="/profile/" class="btn">Xem Profile</a>
+            <a href="/login/" class="btn secondary">Đăng nhập</a>
+        </div>
+    </div>
+</body>
+</html>
