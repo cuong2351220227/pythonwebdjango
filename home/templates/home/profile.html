@@ -7,12 +7,22 @@
     <link rel="stylesheet" href="{% static 'home/profile.css' %}">
 </head>
 <body>
+    <!-- Hiển thị thông báo -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
     <div class="profile-card">
         <div class="avatar">
             <img src="{% static 'home/avatar.png' %}" alt="Avatar">
         </div>
-        <h2>TRẦN QUỐC CƯỜNG</h2>
-        <p class="name">Hà Tĩnh</p>
+        <h2>{{ username|upper }}</h2>
+        <p class="email">{{ email }}</p>
+        <p class="user-id">ID: {{ user_id }}</p>
         <p class="class">CLASS 23CT5</p>
         <p class="major">Backend Development</p>
         <p class="school">Danang Architecture University</p>
@@ -20,9 +30,45 @@
         <p class="lang">Python</p>
         
         <div class="action-buttons">
+            <a href="/app/" class="btn">Về App</a>
             <a href="#" class="btn">Chỉnh sửa</a>
-            <a href="/login/" class="btn secondary">Đăng xuất</a>
+            <a href="{% url 'logout' %}" class="btn secondary">Đăng xuất</a>
         </div>
     </div>
+
+    <style>
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .email {
+            color: #666;
+            font-style: italic;
+        }
+        .user-id {
+            color: #888;
+            font-size: 0.9em;
+        }
+    </style>
 </body>
 </html>

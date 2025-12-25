@@ -1,0 +1,139 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block main-content %}
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">{{ title }}</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Hiển thị thông báo -->
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Form thêm/sửa danh mục -->
+                        <form method="post">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    <div class="text-danger small">{{ form.name.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Tên hiển thị của danh mục sản phẩm</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="{{ form.slug.id_for_label }}" class="form-label">{{ form.slug.label }}</label>
+                                {{ form.slug }}
+                                {% if form.slug.errors %}
+                                    <div class="text-danger small">{{ form.slug.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Đường dẫn thân thiện (chỉ chữ thường, số, dấu gạch ngang). VD: dien-thoai, laptop-gaming
+                                </div>
+                            </div>
+
+                            <!-- Preview URL -->
+                            <div class="mb-3">
+                                <div class="alert alert-info">
+                                    <strong>Xem trước URL:</strong>
+                                    <div class="mt-2">
+                                        <code id="url-preview">example.com/category/</code>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fa fa-save"></i> 
+                                    {% if category %}Cập nhật{% else %}Thêm mới{% endif %}
+                                </button>
+                                <a href="{% url 'category_management' %}" class="btn btn-secondary">
+                                    <i class="fa fa-arrow-left"></i> Quay lại
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Tự động tạo slug từ tên danh mục
+function generateSlug(str) {
+    return str
+        .toLowerCase()
+        .replace(/[àáạảãâầấậẩẫăằắặẳẵ]/g, 'a')
+        .replace(/[èéẹẻẽêềếệểễ]/g, 'e')
+        .replace(/[ìíịỉĩ]/g, 'i')
+        .replace(/[òóọỏõôồốộổỗơờớợởỡ]/g, 'o')
+        .replace(/[ùúụủũưừứựửữ]/g, 'u')
+        .replace(/[ỳýỵỷỹ]/g, 'y')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9 -]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .trim('-');
+}
+
+// Cập nhật preview URL
+function updatePreview() {
+    const slugInput = document.getElementById('{{ form.slug.id_for_label }}');
+    const previewElement = document.getElementById('url-preview');
+    const slug = slugInput.value || '[slug-danh-muc]';
+    previewElement.textContent = `example.com/category/${slug}`;
+}
+
+// Tự động tạo slug khi nhập tên
+document.getElementById('{{ form.name.id_for_label }}').addEventListener('input', function() {
+    const slugInput = document.getElementById('{{ form.slug.id_for_label }}');
+    if (!slugInput.value) {  // Chỉ tự động tạo khi slug chưa có
+        slugInput.value = generateSlug(this.value);
+    }
+    updatePreview();
+});
+
+// Cập nhật preview khi thay đổi slug
+document.getElementById('{{ form.slug.id_for_label }}').addEventListener('input', updatePreview);
+
+// Khởi tạo preview
+document.addEventListener('DOMContentLoaded', updatePreview);
+</script>
+
+<style>
+.card {
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.form-label {
+    font-weight: 600;
+    color: #333;
+}
+.alert-info {
+    border-left: 4px solid #17a2b8;
+}
+.btn {
+    border-radius: 6px;
+}
+code {
+    background-color: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,295 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block cart_content %}
+
+<div class="container-fluid py-5">
+    <div class="container py-5">
+        <h2 class="text-center mb-4">Giỏ Hàng Của Bạn</h2>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if items %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead class="table-dark">
+                  <tr>
+                    <th scope="col">Sản phẩm</th>
+                    <th scope="col">Tên</th>
+                    <th scope="col">Giá</th>
+                    <th scope="col">Số lượng</th>
+                    <th scope="col">Thành tiền</th>
+                    <th scope="col">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                {% for item in items %}
+                        <tr>
+                        <th scope="row">
+                            <div class="d-flex align-items-center">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.ImageURL }}" class="img-fluid me-3 rounded" style="width: 80px; height: 80px; object-fit: cover;" alt="{{ item.product.name }}">
+                                {% else %}
+                                    <div class="bg-light text-center rounded d-flex align-items-center justify-content-center me-3" style="width: 80px; height: 80px;">
+                                        <i class="fa fa-image text-muted fa-2x"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </th>
+                        <td class="align-middle">
+                            <h6 class="mb-1">{{ item.product.name }}</h6>
+                            <small class="text-muted">{{ item.product.category.name|default:"Chưa phân loại" }}</small>
+                        </td>
+                        <td class="align-middle">
+                            {% if item.product.discount > 0 %}
+                                <div>
+                                    <span class="text-decoration-line-through text-muted">{{ item.product.price|floatformat:0 }} VNĐ</span>
+                                    <br>
+                                    <strong class="text-danger">{{ item.product.lastPrice|floatformat:0 }} VNĐ</strong>
+                                </div>
+                            {% else %}
+                                <strong>{{ item.product.price|floatformat:0 }} VNĐ</strong>
+                            {% endif %}
+                        </td>
+                        <td class="align-middle">
+                            <div class="input-group" style="width: 120px;">
+                                <button class="btn btn-outline-secondary btn-sm updated-cart" data-product="{{ item.product.id }}" data-action="remove" type="button">
+                                    <i class="fa fa-minus"></i>
+                                </button>
+                                <input type="text" class="form-control form-control-sm text-center" value="{{ item.quantity }}" readonly>
+                                <button class="btn btn-outline-secondary btn-sm updated-cart" data-product="{{ item.product.id }}" data-action="add" type="button">
+                                    <i class="fa fa-plus"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="align-middle">
+                            <strong class="text-success">{{ item.subtotal|floatformat:0 }} VNĐ</strong>
+                        <td class="align-middle">
+                            <button class="btn btn-danger btn-sm updated-cart" data-product="{{ item.product.id }}" data-action="remove" title="Xóa sản phẩm">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tổng tiền -->
+        <div class="row justify-content-end mt-4">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Tổng Đơn Hàng</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tổng số lượng:</span>
+                            <strong id="summary-quantity">{{ total_quantity }} sản phẩm</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tạm tính:</span>
+                            <strong id="summary-subtotal">{{ total_price|floatformat:0 }} VNĐ</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Phí vận chuyển:</span>
+                            <span class="text-success">Miễn phí</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5>Tổng cộng:</h5>
+                            <h5 class="text-success" id="summary-total">{{ total_price|floatformat:0 }} VNĐ</h5>
+                        </div>
+                        
+                        {% if is_logged_in %}
+                            <a href="{% url 'checkout' %}" class="btn btn-success w-100">
+                                <i class="fa fa-shopping-cart"></i> Tiến hành thanh toán
+                            </a>
+                        {% else %}
+                            <div class="text-center">
+                                <p class="text-muted mb-2">Vui lòng đăng nhập để thanh toán</p>
+                                <a href="/home/login/" class="btn btn-primary">
+                                    <i class="fa fa-sign-in-alt"></i> Đăng nhập
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- Giỏ hàng trống -->
+        <div class="text-center py-5">
+            <i class="fa fa-shopping-cart fa-5x text-muted mb-4"></i>
+            <h3 class="text-muted">Giỏ hàng của bạn đang trống</h3>
+            <p class="text-muted mb-4">Hãy thêm một số sản phẩm tuyệt vời vào giỏ hàng của bạn!</p>
+            <a href="{% url 'home' %}" class="btn btn-primary">
+                <i class="fa fa-shopping-bag"></i> Tiếp tục mua sắm
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Cập nhật giỏ hàng
+function updateCart(productId, action) {
+    console.log('Đang cập nhật giỏ hàng:', productId, action);
+    
+    // Hiển thị loading cho button liên quan
+    const buttons = document.querySelectorAll(`[data-product="${productId}"]`);
+    buttons.forEach(btn => {
+        btn.disabled = true;
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        btn.setAttribute('data-original', originalHtml);
+    });
+    
+    fetch('/app/update_item/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            'productId': productId,
+            'action': action
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Cập nhật UI ngay lập tức
+            updateCartSummaryRealtime(data);
+            
+            // Hiển thị thông báo thành công
+            showCartNotification(data.message, 'success');
+            
+            // Reload để cập nhật danh sách chi tiết
+            setTimeout(() => location.reload(), 800);
+        } else {
+            showCartNotification(data.error || 'Có lỗi xảy ra!', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Lỗi:', error);
+        showCartNotification('Lỗi kết nối mạng!', 'error');
+    })
+    .finally(() => {
+        // Khôi phục button
+        buttons.forEach(btn => {
+            btn.disabled = false;
+            btn.innerHTML = btn.getAttribute('data-original') || btn.innerHTML;
+        });
+    });
+}
+
+// Cập nhật tổng kết giỏ hàng realtime
+function updateCartSummaryRealtime(data) {
+    const summaryQuantity = document.getElementById('summary-quantity');
+    const summarySubtotal = document.getElementById('summary-subtotal');
+    const summaryTotal = document.getElementById('summary-total');
+    const cartTotal = document.getElementById('cart-total');
+    
+    if (summaryQuantity) {
+        summaryQuantity.textContent = data.cart_total_quantity + ' sản phẩm';
+        summaryQuantity.classList.add('bounce');
+        setTimeout(() => summaryQuantity.classList.remove('bounce'), 500);
+    }
+    
+    if (summarySubtotal) {
+        summarySubtotal.textContent = data.cart_total_price + ' VNĐ';
+    }
+    
+    if (summaryTotal) {
+        summaryTotal.textContent = data.cart_total_price + ' VNĐ';
+        summaryTotal.classList.add('bounce');
+        setTimeout(() => summaryTotal.classList.remove('bounce'), 500);
+    }
+    
+    if (cartTotal) {
+        cartTotal.textContent = data.cart_total_quantity;
+        cartTotal.classList.add('bounce');
+        setTimeout(() => cartTotal.classList.remove('bounce'), 500);
+    }
+}
+
+// Hiển thị thông báo đẹp
+function showCartNotification(message, type = 'info') {
+    const alertClass = type === 'success' ? 'alert-success' : 
+                      type === 'error' ? 'alert-danger' : 'alert-info';
+    const iconClass = type === 'success' ? 'fa-check-circle' : 
+                     type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+    
+    const notification = document.createElement('div');
+    notification.className = `alert ${alertClass} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 80px; right: 20px; z-index: 1050; min-width: 350px; box-shadow: 0 4px 6px rgba(0,0,0,0.15);';
+    notification.innerHTML = `
+        <i class="fas ${iconClass} me-2"></i><strong>${message}</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Tự động ẩn sau 4 giây
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 150);
+        }
+    }, 4000);
+}
+            // Reload trang để cập nhật giỏ hàng
+            location.reload();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Có lỗi xảy ra khi cập nhật giỏ hàng');
+    });
+}
+
+// Gắn sự kiện cho các nút cập nhật giỏ hàng
+document.addEventListener('DOMContentLoaded', function() {
+    const updateButtons = document.querySelectorAll('.updated-cart');
+    updateButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.getAttribute('data-product');
+            const action = this.getAttribute('data-action');
+            updateCart(productId, action);
+        });
+    });
+});
+</script>
+
+{% endblock %}
+                            <h5 class="mb-0 me-4">Shipping</h5>
+                            <div class="">
+                                <p class="mb-0">Flat rate: $3.00</p>
+                            </div>
+                        </div>
+                        <p class="mb-0 text-end">Shipping to Ukraine.</p>
+                    </div>
+                    <div class="py-4 mb-4 border-top border-bottom d-flex justify-content-between">
+                        <h5 class="mb-0 ps-4 me-4">Total</h5>
+                        <p class="mb-0 pe-4">{{order.get_cart_total}}</p>
+                    </div>
+                    <button class="btn border-secondary rounded-pill px-4 py-3 text-primary text-uppercase mb-4 ms-4" type="button">
+                        <a href="{% url "checkout" %}">Proceed Checkout</a>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Cart Page End -->
+
+
+{% endblock cart_content %}

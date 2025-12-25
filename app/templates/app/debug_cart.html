@@ -1,0 +1,79 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>Cart Debug Test Page</h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Products</h3>
+            {% for product in products %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5>{{ product.name }}</h5>
+                    <p>Giá: {{ product.price }}đ</p>
+                    <p>Tồn kho: {{ product.quantity }}</p>
+                    
+                    <button 
+                        class="btn btn-primary updated-cart" 
+                        data-product="{{ product.id }}" 
+                        data-action="add"
+                        type="button">
+                        Debug Add to Cart
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="col-md-6">
+            <h3>Debug Info</h3>
+            <div id="debug-info">
+                <p><strong>Username:</strong> {{ username }}</p>
+                <p><strong>Is Logged In:</strong> {{ is_logged_in }}</p>
+                <p><strong>Cart Items:</strong> {{ cartItems }}</p>
+                <p><strong>Session Keys:</strong> {{ session_keys }}</p>
+            </div>
+            
+            <h4>Console Output</h4>
+            <div id="console-output" style="background: #f8f9fa; padding: 15px; height: 300px; overflow-y: scroll;">
+                Console messages will appear here...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Override console.log để hiển thị trong page
+const originalLog = console.log;
+const originalError = console.error;
+const consoleOutput = document.getElementById('console-output');
+
+function addToConsoleOutput(message, type = 'log') {
+    const timestamp = new Date().toLocaleTimeString();
+    const color = type === 'error' ? 'red' : type === 'warn' ? 'orange' : 'black';
+    consoleOutput.innerHTML += `<div style="color: ${color}">[${timestamp}] ${message}</div>`;
+    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+}
+
+console.log = function(...args) {
+    addToConsoleOutput(args.join(' '));
+    originalLog.apply(console, args);
+};
+
+console.error = function(...args) {
+    addToConsoleOutput(args.join(' '), 'error');
+    originalError.apply(console, args);
+};
+
+// Test CSRF token
+console.log('Testing CSRF token...');
+console.log('csrftoken variable:', typeof csrftoken !== 'undefined' ? csrftoken : 'undefined');
+console.log('Meta tag token:', document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || 'not found');
+console.log('Cookie token:', getCookie('csrftoken') || 'not found');
+
+// Test isLoggedIn
+console.log('isLoggedIn variable:', typeof isLoggedIn !== 'undefined' ? isLoggedIn : 'undefined');
+</script>
+{% endblock %}

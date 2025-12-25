@@ -1,0 +1,178 @@
+{% extends "app/base.html" %}
+{% load static %}
+
+{% block main-content %}
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">{{ title }}</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Hiển thị thông báo -->
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <!-- Form thêm/sửa sản phẩm -->
+                        <form method="post" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+                                    {{ form.name }}
+                                    {% if form.name.errors %}
+                                        <div class="text-danger small">{{ form.name.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="{{ form.category.id_for_label }}" class="form-label">{{ form.category.label }}</label>
+                                    {{ form.category }}
+                                    {% if form.category.errors %}
+                                        <div class="text-danger small">{{ form.category.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="{{ form.price.id_for_label }}" class="form-label">{{ form.price.label }}</label>
+                                    {{ form.price }}
+                                    {% if form.price.errors %}
+                                        <div class="text-danger small">{{ form.price.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <label for="{{ form.discount.id_for_label }}" class="form-label">{{ form.discount.label }}</label>
+                                    {{ form.discount }}
+                                    {% if form.discount.errors %}
+                                        <div class="text-danger small">{{ form.discount.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <label for="{{ form.quantity.id_for_label }}" class="form-label">{{ form.quantity.label }}</label>
+                                    {{ form.quantity }}
+                                    {% if form.quantity.errors %}
+                                        <div class="text-danger small">{{ form.quantity.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="text-danger small">{{ form.description.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="{{ form.image.id_for_label }}" class="form-label">{{ form.image.label }}</label>
+                                {{ form.image }}
+                                {% if form.image.errors %}
+                                    <div class="text-danger small">{{ form.image.errors.0 }}</div>
+                                {% endif %}
+                                
+                                <!-- Hiển thị hình ảnh hiện tại nếu đang sửa -->
+                                {% if product and product.image %}
+                                    <div class="mt-2">
+                                        <small class="text-muted">Hình ảnh hiện tại:</small><br>
+                                        <img src="{{ product.ImageURL }}" alt="{{ product.name }}" 
+                                             class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Preview giá sau giảm -->
+                            <div class="mb-3">
+                                <div class="alert alert-info">
+                                    <strong>Xem trước giá bán:</strong>
+                                    <div id="price-preview" class="mt-2">
+                                        <span class="text-muted">Nhập giá gốc và % giảm giá để xem giá bán</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fa fa-save"></i> 
+                                    {% if product %}Cập nhật{% else %}Thêm mới{% endif %}
+                                </button>
+                                <a href="{% url 'product_management' %}" class="btn btn-secondary">
+                                    <i class="fa fa-arrow-left"></i> Quay lại
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Tính toán và hiển thị giá sau giảm
+function updatePricePreview() {
+    const priceInput = document.getElementById('{{ form.price.id_for_label }}');
+    const discountInput = document.getElementById('{{ form.discount.id_for_label }}');
+    const previewDiv = document.getElementById('price-preview');
+    
+    const price = parseFloat(priceInput.value) || 0;
+    const discount = parseFloat(discountInput.value) || 0;
+    
+    if (price > 0) {
+        const finalPrice = price - (price * discount / 100);
+        previewDiv.innerHTML = `
+            <div class="row">
+                <div class="col-md-4">
+                    <strong>Giá gốc:</strong> ${price.toLocaleString('vi-VN')} VNĐ
+                </div>
+                <div class="col-md-4">
+                    <strong>Giảm giá:</strong> ${discount}% (-${(price * discount / 100).toLocaleString('vi-VN')} VNĐ)
+                </div>
+                <div class="col-md-4">
+                    <strong class="text-success">Giá bán:</strong> ${finalPrice.toLocaleString('vi-VN')} VNĐ
+                </div>
+            </div>
+        `;
+    } else {
+        previewDiv.innerHTML = '<span class="text-muted">Nhập giá gốc và % giảm giá để xem giá bán</span>';
+    }
+}
+
+// Gắn sự kiện
+document.getElementById('{{ form.price.id_for_label }}').addEventListener('input', updatePricePreview);
+document.getElementById('{{ form.discount.id_for_label }}').addEventListener('input', updatePricePreview);
+
+// Tính toán lần đầu khi tải trang
+document.addEventListener('DOMContentLoaded', updatePricePreview);
+</script>
+
+<style>
+.card {
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.form-label {
+    font-weight: 600;
+    color: #333;
+}
+.alert-info {
+    border-left: 4px solid #17a2b8;
+}
+.btn {
+    border-radius: 6px;
+}
+</style>
+{% endblock %}

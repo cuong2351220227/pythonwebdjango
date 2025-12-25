@@ -10,19 +10,27 @@
 <body>
     <div class="glass-container">
         <h2>Login</h2>
+        
+        <!-- Hiển thị thông báo -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
         <!-- Tắt autocomplete cho toàn bộ form -->
-        <form method="POST" action="/login" autocomplete="off">
+        <form method="POST" autocomplete="off">
             {% csrf_token %}
             
             <div class="input-group">
-                <!-- Tắt autocomplete riêng cho username -->
-                <input type="text" name="username" required autocomplete="off">
+                {{ form.username }}
                 <label>Username</label>
             </div>
 
             <div class="input-group">
-                <!-- Tắt autocomplete riêng cho password -->
-                <input type="password" name="password" required autocomplete="new-password">
+                {{ form.password }}
                 <label>Password</label>
             </div>
             
@@ -34,9 +42,58 @@
             <button type="submit" class="login-btn">Login</button>
             
             <div class="register-link">
-                <p>Don't have an account? <a href="#">Register</a></p>
+                <p>Don't have an account? <a href="{% url 'register' %}">Register</a></p>
             </div>
         </form>
     </div>
+    
+    <style>
+        .alert {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        /* Styling cho Django form fields */
+        .input-group input[type="text"],
+        .input-group input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-bottom: 2px solid #ccc;
+            outline: none;
+            color: #fff;
+            font-size: 16px;
+        }
+        
+        .input-group input:focus {
+            border-bottom-color: #00d4ff;
+        }
+        
+        .input-group input:focus + label,
+        .input-group input:valid + label {
+            top: -20px;
+            left: 0;
+            color: #00d4ff;
+            font-size: 12px;
+        }
+    </style>
 </body>
 </html>

@@ -9,28 +9,50 @@
 <body>
     <div class="glass-container">
         <h2>Đăng ký tài khoản</h2>
+        
+        <!-- Hiển thị thông báo -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
         <!-- tắt autofill toàn bộ form -->
         <form method="post" autocomplete="off">
             {% csrf_token %}
             
             <div class="input-group">
-                <input type="text" name="username" required autocomplete="off"> 
+                <input type="text" name="username" required autocomplete="off" value="{{ form.username.value|default:'' }}"> 
                 <label>Tên đăng nhập</label>
+                {% if form.username.errors %}
+                    <div class="error">{{ form.username.errors.0 }}</div>
+                {% endif %}
             </div>
 
             <div class="input-group">
-                <input type="email" name="email" required autocomplete="off">
+                <input type="email" name="email" required autocomplete="off" value="{{ form.email.value|default:'' }}">
                 <label>Email</label>
+                {% if form.email.errors %}
+                    <div class="error">{{ form.email.errors.0 }}</div>
+                {% endif %}
             </div>
 
             <div class="input-group">
-                <input type="password" name="password" required autocomplete="off">
+                <input type="password" name="password1" required autocomplete="off">
                 <label>Mật khẩu</label>
+                {% if form.password1.errors %}
+                    <div class="error">{{ form.password1.errors.0 }}</div>
+                {% endif %}
             </div>
 
             <div class="input-group">
-                <input type="password" name="confirm_password" required autocomplete="off">
+                <input type="password" name="password2" required autocomplete="off">
                 <label>Nhập lại mật khẩu</label>
+                {% if form.password2.errors %}
+                    <div class="error">{{ form.password2.errors.0 }}</div>
+                {% endif %}
             </div>
 
             <button type="submit" class="login-btn">Đăng ký</button>
@@ -40,5 +62,29 @@
             </div>
         </form>
     </div>
+    
+    <style>
+        .alert {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .error {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+    </style>
 </body>
 </html>

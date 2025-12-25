@@ -11,7 +11,7 @@ body{
     justify-content: center;
     align-items: center;
     background: url('2151825794.jpg');
-    background-size: 150% 150%, cover;
+    background-size: 150% 150% cover;
     background-position: center;
     animation: gradientBG 200s ease infinite;
     overflow: hidden;
@@ -23,6 +23,7 @@ body{
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
+
 
 .glass-container{
     position: relative;

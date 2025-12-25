@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chatbot AI (Gemini)</title>
+    <script>
+        async function sendMessage() {
+            const userInput = document.getElementById('userInput').value;
+            if (!userInput.trim()) return; // Kiểm tra input rỗng
+            
+            // Sửa URL để đúng với chat app
+            const response = await fetch(`/chat/get-response/?message=${encodeURIComponent(userInput)}`);
+            const data = await response.json();
+            const chatBox = document.getElementById('chatBox');
+            chatBox.innerHTML += `<p><b>You:</b> ${userInput}</p>`;
+            chatBox.innerHTML += `<p><b>Bot:</b> ${data.response}</p>`;
+            document.getElementById('userInput').value = '';
+            
+            // Auto scroll to bottom
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+        
+        // Cho phép nhấn Enter để gửi tin nhắn
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        #chatBox {
+            border: 1px solid #ccc;
+            padding: 10px;
+            height: 400px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+            margin-bottom: 10px;
+        }
+        #userInput {
+            width: 70%;
+            padding: 10px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chatbot AI với Google Gemini</h1>
+    <div id="chatBox"></div>
+    <input type="text" id="userInput" placeholder="Nhập tin nhắn..." onkeypress="handleKeyPress(event)" />
+    <button onclick="sendMessage()">Gửi</button>
+</body>
+</html>
